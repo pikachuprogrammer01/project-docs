@@ -14,9 +14,10 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-# 克隆仓库
-git clone --depth 1 $RepoUrl $TmpDir 2>$null
-if ($LASTEXITCODE -ne 0) {
+# 克隆仓库（使用 Start-Process 避免 stderr 被当作错误）
+$GitArgs = @("clone", "--depth", "1", $RepoUrl, $TmpDir)
+$GitProcess = Start-Process -FilePath "git" -ArgumentList $GitArgs -Wait -PassThru -WindowStyle Hidden
+if ($GitProcess.ExitCode -ne 0) {
     Write-Host "❌ Error: Failed to clone repository." -ForegroundColor Red
     exit 1
 }

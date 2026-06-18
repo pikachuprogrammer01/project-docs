@@ -14,8 +14,12 @@ if ! command -v git &> /dev/null; then
     exit 1
 fi
 
-# 克隆仓库
-git clone --depth 1 "$REPO_URL" "$TMP_DIR" > /dev/null 2>&1
+# 克隆仓库（重定向所有输出到 /dev/null）
+if ! git clone --depth 1 "$REPO_URL" "$TMP_DIR" > /dev/null 2>&1; then
+    echo "❌ Error: Failed to clone repository."
+    rm -rf "$TMP_DIR"
+    exit 1
+fi
 
 # 检查 .skill 文件是否存在
 SKILL_FILE="$TMP_DIR/${SKILL_NAME}.skill"
